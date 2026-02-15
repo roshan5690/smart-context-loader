@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/roshan-patil/smart-context-loader/main/schema.json",
+  "version": "1.0",
+  "tokenBudget": 16000,
+  "provider": "copilot",
+  "languages": {
+    "typescript": true,
+    "javascript": true,
+    "python": true,
+    "java": false,
+    "cpp": false,
+    "go": false
+  },
+  "weights": {
+    "importProximity": 0.30,
+    "symbolUsage": 0.25,
+    "editRecency": 0.15,
+    "gitCoChange": 0.15,
+    "directoryProximity": 0.10,
+    "configBoost": 0.05
+  },
+  "alwaysInclude": [
+    "tsconfig.json",
+    "package.json",
+    ".env",
+    "docker-compose.yml",
+    "src/types/**/*.ts"
+  ],
+  "alwaysExclude": [
+    "node_modules/**",
+    "dist/**",
+    "build/**",
+    "*.test.ts",
+    "*.spec.ts",
+    ".git/**",
+    "package-lock.json",
+    "yarn.lock",
+    "*.min.js",
+    "*.min.css"
+  ],
+  "maxFileSize": "100KB",
+  "truncation": {
+    "strategy": "signatures",
+    "keepComments": false,
+    "keepImports": true
+  }
+}

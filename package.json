@@ -1,0 +1,233 @@
+{
+  "name": "smart-context-loader",
+  "displayName": "Smart Context Loader",
+  "description": "Automatically loads the most relevant project files as context for AI coding assistants. Supports GitHub Copilot, Continue.dev, Cursor, and more.",
+  "version": "0.1.0",
+  "publisher": "roshan-patil",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "copilot",
+    "context",
+    "productivity",
+    "code-assistant"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "icon": "resources/icons/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/roshan-patil/smart-context-loader"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "smartContext.showPanel",
+        "title": "Smart Context: Show Context Panel"
+      },
+      {
+        "command": "smartContext.refreshIndex",
+        "title": "Smart Context: Refresh Index"
+      },
+      {
+        "command": "smartContext.toggleAutoLoad",
+        "title": "Smart Context: Toggle Auto-Load"
+      },
+      {
+        "command": "smartContext.copyContext",
+        "title": "Smart Context: Copy Context to Clipboard"
+      },
+      {
+        "command": "smartContext.setTokenBudget",
+        "title": "Smart Context: Set Token Budget"
+      },
+      {
+        "command": "smartContext.switchProvider",
+        "title": "Smart Context: Switch Provider"
+      },
+      {
+        "command": "smartContext.showRankedFiles",
+        "title": "Smart Context: Show Ranked Files"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "smartContext.showPanel",
+        "key": "ctrl+shift+c",
+        "mac": "cmd+shift+c"
+      },
+      {
+        "command": "smartContext.refreshIndex",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r"
+      },
+      {
+        "command": "smartContext.copyContext",
+        "key": "ctrl+shift+x",
+        "mac": "cmd+shift+x"
+      }
+    ],
+    "configuration": {
+      "title": "Smart Context Loader",
+      "properties": {
+        "smartContext.tokenBudget": {
+          "type": "number",
+          "default": 16000,
+          "description": "Maximum number of tokens to load as context"
+        },
+        "smartContext.provider": {
+          "type": "string",
+          "default": "copilot",
+          "enum": [
+            "copilot",
+            "continue",
+            "cursor",
+            "cline",
+            "clipboard"
+          ],
+          "description": "AI provider to feed context to"
+        },
+        "smartContext.autoLoad": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically load context when switching files"
+        },
+        "smartContext.maxFileSize": {
+          "type": "number",
+          "default": 102400,
+          "description": "Maximum file size in bytes to include in context (default 100KB)"
+        },
+        "smartContext.weights.importProximity": {
+          "type": "number",
+          "default": 0.30,
+          "description": "Weight for import/dependency proximity (0-1)"
+        },
+        "smartContext.weights.symbolUsage": {
+          "type": "number",
+          "default": 0.25,
+          "description": "Weight for symbol usage relevance (0-1)"
+        },
+        "smartContext.weights.editRecency": {
+          "type": "number",
+          "default": 0.15,
+          "description": "Weight for recent edit recency (0-1)"
+        },
+        "smartContext.weights.gitCoChange": {
+          "type": "number",
+          "default": 0.15,
+          "description": "Weight for git co-change frequency (0-1)"
+        },
+        "smartContext.weights.directoryProximity": {
+          "type": "number",
+          "default": 0.10,
+          "description": "Weight for directory proximity (0-1)"
+        },
+        "smartContext.weights.configBoost": {
+          "type": "number",
+          "default": 0.05,
+          "description": "Weight for config file boost (0-1)"
+        },
+        "smartContext.alwaysInclude": {
+          "type": "array",
+          "default": [
+            "tsconfig.json",
+            "package.json",
+            ".env",
+            "docker-compose.yml"
+          ],
+          "description": "Glob patterns for files to always include in context"
+        },
+        "smartContext.alwaysExclude": {
+          "type": "array",
+          "default": [
+            "node_modules/**",
+            "dist/**",
+            ".git/**",
+            "*.min.js",
+            "*.min.css",
+            "package-lock.json",
+            "yarn.lock"
+          ],
+          "description": "Glob patterns for files to always exclude"
+        },
+        "smartContext.languages": {
+          "type": "object",
+          "default": {
+            "typescript": true,
+            "javascript": true,
+            "python": true,
+            "java": false,
+            "cpp": false,
+            "go": false
+          },
+          "description": "Enable/disable language-specific parsing"
+        },
+        "smartContext.truncation.strategy": {
+          "type": "string",
+          "default": "signatures",
+          "enum": [
+            "signatures",
+            "top",
+            "full"
+          ],
+          "description": "How to truncate large files: signatures (keep function sigs), top (keep first N lines), full (include entire file)"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "smartContextExplorer",
+          "title": "Smart Context",
+          "icon": "resources/icons/context-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "smartContextExplorer": [
+        {
+          "id": "smartContext.rankedFiles",
+          "name": "Ranked Files"
+        },
+        {
+          "id": "smartContext.loadedContext",
+          "name": "Loaded Context"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "webpack --mode production",
+    "watch": "webpack --mode development --watch",
+    "lint": "eslint src --ext ts",
+    "test": "jest",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.50.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.0",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.3.0",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.0",
+    "@vscode/vsce": "^2.22.0"
+  },
+  "dependencies": {
+    "minimatch": "^9.0.0"
+  }
+}

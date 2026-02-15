@@ -1,0 +1,11 @@
+.vscode/**
+src/**
+test/**
+node_modules/**
+.gitignore
+.contextloader.json
+tsconfig.json
+webpack.config.js
+jest.config.js
+**/*.ts
+**/*.map

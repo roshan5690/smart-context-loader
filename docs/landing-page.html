@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Context Loader — Supercharge Your AI Coding Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0a0e17;
+      --bg-surface: #111827;
+      --bg-card: #1a2236;
+      --bg-card-hover: #1f2a42;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-pink: #f472b6;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(255,255,255,0.06);
+      --gradient-hero: linear-gradient(135deg, #0a0e17 0%, #0f172a 40%, #1a1033 100%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Animated Background Grid ─── */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-glow-1 {
+      position: fixed;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .bg-glow-2 {
+      position: fixed;
+      bottom: -300px;
+      left: -200px;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      33% { transform: translate(30px, -20px); }
+      66% { transform: translate(-20px, 30px); }
+    }
+
+    /* ─── Layout ─── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Navigation ─── */
+    nav {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,14,23,0.8);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--bg-deep);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg-deep);
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(56,189,248,0.25);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-primary);
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* ─── Hero Section ─── */
+    .hero {
+      padding: 120px 0 100px;
+      text-align: center;
+      background: var(--gradient-hero);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 100px;
+      padding: 6px 16px 6px 8px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 32px;
+      font-weight: 500;
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    h1 .highlight {
+      background: linear-gradient(135deg, var(--accent), #818cf8, var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      justify-content: center;
+      margin-top: 72px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+    }
+
+    .hero-stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ─── Code Demo ─── */
+    .code-demo {
+      margin-top: -40px;
+      padding-bottom: 100px;
+    }
+
+    .code-window {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05),
+        0 20px 60px rgba(0,0,0,0.4),
+        0 0 120px rgba(56,189,248,0.05);
+    }
+
+    .code-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      background: rgba(0,0,0,0.3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .code-dot-red { background: #ff5f57; }
+    .code-dot-yellow { background: #febc2e; }
+    .code-dot-green { background: #28c840; }
+
+    .code-title {
+      flex: 1;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .code-body {
+      padding: 24px 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+
+    .code-body .comment { color: var(--text-muted); }
+    .code-body .keyword { color: #c084fc; }
+    .code-body .string { color: var(--accent-green); }
+    .code-body .number { color: var(--accent-amber); }
+    .code-body .function { color: var(--accent); }
+    .code-body .type { color: var(--accent-pink); }
+    .code-body .dim { color: var(--text-muted); opacity: 0.5; }
+
+    .code-status {
+      padding: 10px 20px;
+      background: rgba(56,189,248,0.08);
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ─── Problem Section ─── */
+    .problem {
+      padding: 100px 0;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .section-desc {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 600px;
+      margin-bottom: 48px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .comparison-card {
+      padding: 36px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .comparison-card.without {
+      background: linear-gradient(135deg, rgba(239,68,68,0.05), transparent);
+      border-color: rgba(239,68,68,0.15);
+    }
+
+    .comparison-card.with {
+      background: linear-gradient(135deg, rgba(52,211,153,0.05), transparent);
+      border-color: rgba(52,211,153,0.15);
+    }
+
+    .comparison-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comparison-card.without h3 { color: #f87171; }
+    .comparison-card.with h3 { color: var(--accent-green); }
+
+    .comparison-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .comparison-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .comparison-list li span:first-child {
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+
+    /* ─── Features Section ─── */
+    .features {
+      padding: 100px 0;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 48px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(56,189,248,0.2);
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ─── How It Works ─── */
+    .how-it-works {
+      padding: 100px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .algorithm-visual {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px;
+      margin-top: 48px;
+    }
+
+    .signal-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .signal-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .signal-label {
+      width: 180px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .signal-bar-track {
+      flex: 1;
+      height: 36px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .signal-bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      padding-left: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--bg-deep);
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .signal-weight {
+      width: 50px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    /* ─── Pricing ─── */
+    .pricing {
+      padding: 100px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 32px;
+      position: relative;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(56,189,248,0.05), var(--bg-card));
+      box-shadow: 0 0 60px rgba(56,189,248,0.08);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--bg-deep);
+      padding: 4px 16px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .pricing-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .pricing-card .price {
+      font-size: 2.5rem;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    .pricing-card .price-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .pricing-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .pricing-features li .check {
+      color: var(--accent-green);
+      font-size: 1rem;
+    }
+
+    .pricing-card .btn-primary,
+    .pricing-card .btn-secondary {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* ─── CTA ─── */
+    .cta {
+      padding: 120px 0;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, transparent, rgba(56,189,248,0.03));
+    }
+
+    .cta h2 {
+      margin-bottom: 16px;
+    }
+
+    .cta .section-desc {
+      margin: 0 auto 40px;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--accent); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .comparison-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .hero-stats { flex-direction: column; gap: 24px; }
+      .signal-label { width: 120px; font-size: 0.8rem; }
+      .algorithm-visual { padding: 24px; }
+    }
+
+    /* ─── Animations ─── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-inner">
+      <div class="logo">
+        <div class="logo-icon">SC</div>
+        Smart Context Loader
+      </div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="https://github.com/roshan-patil/smart-context-loader" class="btn-secondary">⭐ GitHub</a></li>
+        <li><a href="#install" class="btn-primary">Install Free →</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge fade-in">
+        <span class="hero-badge-dot"></span>
+        VS Code Extension — Open Source
+      </div>
+      <h1 class="fade-in delay-1">
+        Your AI assistant sees<br><span class="highlight">one file.</span><br>It should see <span class="highlight">all of them.</span>
+      </h1>
+      <p class="hero-subtitle fade-in delay-2">
+        Smart Context Loader automatically ranks and loads the most relevant project files as context for GitHub Copilot, Continue.dev, and any AI coding tool.
+      </p>
+      <div class="hero-actions fade-in delay-3">
+        <a href="#install" class="btn-primary">⚡ Install from Marketplace</a>
+        <a href="https://github.com/roshan-patil/smart-context-loader" class="btn-secondary">View on GitHub</a>
+      </div>
+      <div class="hero-stats fade-in delay-4">
+        <div class="hero-stat">
+          <div class="hero-stat-value">6</div>
+          <div class="hero-stat-label">Ranking Signals</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">3</div>
+          <div class="hero-stat-label">AI Providers</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">&lt;200ms</div>
+          <div class="hero-stat-label">Incremental Update</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">MIT</div>
+          <div class="hero-stat-label">Open Source</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Code Demo -->
+  <section class="code-demo">
+    <div class="container">
+      <div class="code-window fade-in delay-5">
+        <div class="code-titlebar">
+          <span class="code-dot code-dot-red"></span>
+          <span class="code-dot code-dot-yellow"></span>
+          <span class="code-dot code-dot-green"></span>
+          <span class="code-title">dashboard.tsx — Smart Context Active</span>
+        </div>
+        <div class="code-body">
+          <span class="comment">// Smart Context Loader automatically loaded 8 related files:</span><br>
+          <span class="comment">// ─── src/types/user.ts (score: 0.892, 340 tokens) ───</span><br>
+          <span class="comment">// ─── src/api/client.ts (score: 0.756, 520 tokens) ───</span><br>
+          <span class="comment">// ─── src/hooks/useAuth.ts (score: 0.681, 280 tokens) ───</span><br>
+          <span class="comment">// ─── tsconfig.json (score: 0.440, 120 tokens) ───</span><br>
+          <span class="comment">// ... and 4 more files</span><br>
+          <br>
+          <span class="keyword">import</span> { <span class="type">UserProfile</span> } <span class="keyword">from</span> <span class="string">'../types/user'</span>;<br>
+          <span class="keyword">import</span> { <span class="function">ApiClient</span> } <span class="keyword">from</span> <span class="string">'../api/client'</span>;<br>
+          <span class="keyword">import</span> { <span class="function">useAuth</span> } <span class="keyword">from</span> <span class="string">'../hooks/useAuth'</span>;<br>
+          <br>
+          <span class="keyword">export const</span> <span class="function">Dashboard</span> = () =&gt; {<br>
+          &nbsp;&nbsp;<span class="keyword">const</span> { user } = <span class="function">useAuth</span>();<br>
+          &nbsp;&nbsp;<span class="comment">// ✨ Copilot now knows UserProfile type, API methods, auth hooks</span><br>
+          &nbsp;&nbsp;<span class="comment">// ✨ Suggestions are accurate and project-aware</span><br>
+          &nbsp;&nbsp;<span class="dim">│</span> <span class="comment">&lt;-- cursor here, Copilot generates perfect code</span><br>
+          }
+        </div>
+        <div class="code-status">
+          <span>📦 SCL: 12.8K/16.0K tokens | 8 files loaded</span>
+          <span>TypeScript • Copilot</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section class="problem" id="problem">
+    <div class="container">
+      <div class="section-label">The Problem</div>
+      <h2>AI assistants are flying blind<br>in your codebase</h2>
+      <p class="section-desc">Without project context, your AI coding assistant generates wrong types, hallucinated imports, and code that doesn't match your patterns.</p>
+
+      <div class="comparison-grid">
+        <div class="comparison-card without">
+          <h3>❌ Without Smart Context</h3>
+          <ul class="comparison-list">
+            <li><span>😤</span> AI only sees the current file</li>
+            <li><span>😤</span> Wrong type suggestions</li>
+            <li><span>😤</span> Hallucinated import paths</li>
+            <li><span>😤</span> Ignores your project patterns</li>
+            <li><span>😤</span> Misses config and environment setup</li>
+            <li><span>😤</span> You manually open tabs to give it context</li>
+          </ul>
+        </div>
+        <div class="comparison-card with">
+          <h3>✅ With Smart Context Loader</h3>
+          <ul class="comparison-list">
+            <li><span>🎯</span> AI sees all relevant files, automatically</li>
+            <li><span>🎯</span> Correct types from your actual codebase</li>
+            <li><span>🎯</span> Real import paths from dependency graph</li>
+            <li><span>🎯</span> Follows your established code patterns</li>
+            <li><span>🎯</span> Includes configs and env automatically</li>
+            <li><span>🎯</span> Zero manual effort — it just works</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-label">Features</div>
+      <h2>Everything you need for<br>project-aware AI coding</h2>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(56,189,248,0.1);">🔗</div>
+          <h3>Dependency Graph</h3>
+          <p>Automatically parses imports across TypeScript, JavaScript, and Python. Knows which files depend on which.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(52,211,153,0.1);">🎯</div>
+          <h3>Smart Ranking</h3>
+          <p>6-signal scoring algorithm ranks every file by relevance. Import proximity, edit recency, directory distance, and more.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(251,191,36,0.1);">⚡</div>
+          <h3>Incremental Updates</h3>
+          <p>Graph updates in under 200ms when you save. No full re-scan needed. Works seamlessly in the background.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(244,114,182,0.1);">✂️</div>
+          <h3>Smart Truncation</h3>
+          <p>Large files are trimmed to keep function signatures while removing implementations. Maximum context per token.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(139,92,246,0.1);">🔌</div>
+          <h3>Multi-Provider</h3>
+          <p>Works with GitHub Copilot, Continue.dev, and clipboard mode for ChatGPT, Claude, or any AI tool.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: rgba(34,211,238,0.1);">📊</div>
+          <h3>Token Budget</h3>
+          <p>Configurable token limits from 4K to 128K. Real-time status bar shows usage. Never exceed your AI's context window.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-label">Algorithm</div>
+      <h2>6 signals, one relevance score</h2>
+      <p class="section-desc">Every project file gets scored. Only the highest-ranked files are loaded into your AI's context window.</p>
+
+      <div class="algorithm-visual">
+        <div class="signal-bars">
+          <div class="signal-row">
+            <div class="signal-label">Import Proximity</div>
+            <div class="signal-bar-track">
+              <div class="signal-bar-fill" style="width: 30%; background: var(--accent);">0.30</div>
+            </div>
+            <div class="signal-weight">30%</div>
+          </div>
+          <div class="signal-row">
+            <div class="signal-label">Symbol Usage</div>
+            <div class="signal-bar-track">
+              <div class="signal-bar-fill" style="width: 25%; background: var(--accent-green);">0.25</div>
+            </div>
+            <div class="signal-weight">25%</div>
+          </div>
+          <div class="signal-row">
+            <div class="signal-label">Edit Recency</div>
+            <div class="signal-bar-track">
+              <div class="signal-bar-fill" style="width: 15%; background: var(--accent-amber);">0.15</div>
+            </div>
+            <div class="signal-weight">15%</div>
+          </div>
+          <div class="signal-row">
+            <div class="signal-label">Git Co-Change</div>
+            <div class="signal-bar-track">
+              <div class="signal-bar-fill" style="width: 15%; background: var(--accent-pink);">0.15</div>
+            </div>
+            <div class="signal-weight">15%</div>
+          </div>
+          <div class="signal-row">
+            <div class="signal-label">Dir Proximity</div>
+            <div class="signal-bar-track">
+              <div class="signal-bar-fill" style="width: 10%; background: #818cf8;">0.10</div>
+            </div>
+            <div class="signal-weight">10%</div>
+          </div>
+          <div class="signal-row">
+            <div class="signal-label">Config Boost</div>
+            <div class="signal-bar-track">
+              <div class="signal-bar-fill" style="width: 5%; background: #22d3ee;">0.05</div>
+            </div>
+            <div class="signal-weight">5%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="section-label">Pricing</div>
+      <h2>Start free, upgrade when ready</h2>
+      <p class="section-desc">The core extension is free and open source forever. Pro and Team tiers unlock advanced features.</p>
+
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <h3>Free</h3>
+          <div class="price">$0</div>
+          <div class="price-sub">forever</div>
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> TypeScript & Python parsers</li>
+            <li><span class="check">✓</span> Import proximity ranking</li>
+            <li><span class="check">✓</span> Edit recency tracking</li>
+            <li><span class="check">✓</span> Clipboard provider</li>
+            <li><span class="check">✓</span> Status bar display</li>
+            <li><span class="check">✓</span> Open source (MIT)</li>
+          </ul>
+          <a href="#install" class="btn-secondary">Install Free</a>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Most Popular</div>
+          <h3>Pro</h3>
+          <div class="price">$5</div>
+          <div class="price-sub">per month</div>
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> Everything in Free</li>
+            <li><span class="check">✓</span> All language parsers</li>
+            <li><span class="check">✓</span> Git co-change analysis</li>
+            <li><span class="check">✓</span> Symbol-level indexing</li>
+            <li><span class="check">✓</span> All AI providers</li>
+            <li><span class="check">✓</span> Custom weights & profiles</li>
+          </ul>
+          <a href="#install" class="btn-primary">Get Pro →</a>
+        </div>
+        <div class="pricing-card">
+          <h3>Team</h3>
+          <div class="price">$12</div>
+          <div class="price-sub">per user / month</div>
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> Everything in Pro</li>
+            <li><span class="check">✓</span> Shared context profiles</li>
+            <li><span class="check">✓</span> Monorepo support</li>
+            <li><span class="check">✓</span> Analytics dashboard</li>
+            <li><span class="check">✓</span> Admin controls</li>
+            <li><span class="check">✓</span> Priority support</li>
+          </ul>
+          <a href="mailto:roshan@example.com" class="btn-secondary">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="install">
+    <div class="container">
+      <h2>Stop guessing. Start shipping.</h2>
+      <p class="section-desc">Install Smart Context Loader and give your AI assistant the full picture. Takes 10 seconds.</p>
+      <div class="hero-actions">
+        <a href="https://marketplace.visualstudio.com/items?itemName=roshan-patil.smart-context-loader" class="btn-primary">⚡ Install from VS Code Marketplace</a>
+        <a href="https://github.com/roshan-patil/smart-context-loader" class="btn-secondary">⭐ Star on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>Built by <a href="https://github.com/roshan-patil">Roshan Patil</a> · Open Source under MIT License · <a href="https://github.com/roshan-patil/smart-context-loader">GitHub</a></p>
+    </div>
+  </footer>
+</body>
+</html>
